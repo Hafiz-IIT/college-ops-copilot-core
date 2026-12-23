@@ -24,8 +24,22 @@ class Ticket:
     fields: dict[str, str]
     events: list[str] = field(default_factory=list)
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.ticket_id, str) or not self.ticket_id.strip():
+            raise ValueError("ticket_id must be a non-empty string")
+        if not isinstance(self.category, str) or not self.category.strip():
+            raise ValueError("category must be a non-empty string")
+        if not isinstance(self.fields, dict):
+            raise ValueError("fields must be a dictionary")
+        if any(not isinstance(key, str) or not isinstance(value, str) for key, value in self.fields.items()):
+            raise ValueError("field names and values must be strings")
+        if not isinstance(self.events, list) or any(not isinstance(event, str) for event in self.events):
+            raise ValueError("events must be a list of strings")
+
     def assess(self) -> dict:
-        if self.category not in OFFICE_RULES:
+        category = self.category.strip().casefold()
+        normalized_fields = {key.strip(): value.strip() for key, value in self.fields.items()}
+        if category not in OFFICE_RULES:
             return {
                 "outcome": Outcome.ASK.value,
                 "missing": ["recognized category"],
@@ -33,8 +47,8 @@ class Ticket:
                 "sla_hours": None,
             }
 
-        office, required, sla = OFFICE_RULES[self.category]
-        missing = sorted(key for key in required if not self.fields.get(key))
+        office, required, sla = OFFICE_RULES[category]
+        missing = sorted(key for key in required if not normalized_fields.get(key))
         if missing:
             self.events.append("missing:" + ",".join(missing))
             return {
