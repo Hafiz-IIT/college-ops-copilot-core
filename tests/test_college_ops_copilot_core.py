@@ -14,6 +14,17 @@ class CollegeOpsTests(unittest.TestCase):
         self.assertEqual(result["outcome"], "ASK")
         self.assertIn("payment_reference", result["missing"])
 
+    def test_whitespace_only_required_fields_are_missing(self):
+        result = Ticket("1", " fees ", {"student_id": " S1 ", "payment_reference": "   "}).assess()
+        self.assertEqual(result["outcome"], "ASK")
+        self.assertEqual(result["missing"], ["payment_reference"])
+
+    def test_invalid_ticket_identity_and_field_types_are_rejected(self):
+        with self.assertRaises(ValueError):
+            Ticket(" ", "exam", {})
+        with self.assertRaises(ValueError):
+            Ticket("1", "exam", {"student_id": 123})
+
     def test_unknown_category_asks_for_clarification(self):
         result = Ticket("1", "other", {}).assess()
         self.assertEqual(result["outcome"], "ASK")
