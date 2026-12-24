@@ -18,3 +18,8 @@ jobs:
           python -m pip wheel . --no-deps --wheel-dir dist
           python -m pip install --no-deps dist/*.whl
           python -c "import college_ops_copilot_core, service_catalog"
+      - name: Build and verify installed wheel
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir dist
+          python -m pip install --no-deps dist/*.whl
+          python -c "import college_ops_copilot_core, service_catalog"
