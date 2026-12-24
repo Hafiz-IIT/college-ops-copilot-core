@@ -30,6 +30,18 @@ class CollegeOpsTests(unittest.TestCase):
         self.assertEqual(result["outcome"], "ASK")
         self.assertIsNone(result["office"])
 
+    def test_empty_field_names_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "field names must be non-empty"):
+            Ticket("1", "exam", {" ": "S1"})
+
+    def test_whitespace_colliding_field_names_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unique after whitespace normalization"):
+            Ticket("1", "exam", {"student_id": "S1", " student_id ": "S2"})
+
+    def test_distinct_field_names_with_whitespace_are_normalized(self):
+        result = Ticket("1", "exam", {" student_id ": " S1 ", " course_code ": " ML "}).assess()
+        self.assertEqual(result["outcome"], "ROUTE")
+
 
 if __name__ == "__main__":
     unittest.main()
