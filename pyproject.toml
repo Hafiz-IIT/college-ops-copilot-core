@@ -11,4 +11,4 @@ license={text="MIT"}
 authors=[{name="Syed Hafiz Ali"}]
 
 [tool.setuptools]
-py-modules=["college_ops_copilot_core"]
+py-modules=["college_ops_copilot_core", "service_catalog"]
