@@ -31,8 +31,12 @@ class Ticket:
             raise ValueError("category must be a non-empty string")
         if not isinstance(self.fields, dict):
             raise ValueError("fields must be a dictionary")
-        if any(not isinstance(key, str) or not isinstance(value, str) for key, value in self.fields.items()):
-            raise ValueError("field names and values must be strings")
+        if any(not isinstance(key, str) or not key.strip() or not isinstance(value, str)
+               for key, value in self.fields.items()):
+            raise ValueError("field names must be non-empty strings and values must be strings")
+        normalized_keys = [key.strip() for key in self.fields]
+        if len(normalized_keys) != len(set(normalized_keys)):
+            raise ValueError("field names must be unique after whitespace normalization")
         if not isinstance(self.events, list) or any(not isinstance(event, str) for event in self.events):
             raise ValueError("events must be a list of strings")
 
