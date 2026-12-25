@@ -1,7 +1,18 @@
 import unittest
 from college_ops_copilot_core import Ticket
+from service_catalog import ServiceCatalog, ServiceDefinition
 
 class CollegeOpsTests(unittest.TestCase):
+    def test_ticket_uses_injected_institutional_catalog(self):
+        catalog = ServiceCatalog([
+            ServiceDefinition("library", "library_services", frozenset({"student_id", "book_id"}), 12)
+        ])
+        result = Ticket("L1", " LIBRARY ", {"student_id": "S1", "book_id": "B1"},
+                        catalog=catalog).assess()
+        self.assertEqual(result["outcome"], "ROUTE")
+        self.assertEqual(result["office"], "library_services")
+        self.assertEqual(result["sla_hours"], 12)
+
     def test_complete_ticket_routes(self):
         result = Ticket("1", "exam", {"student_id": "S", "course_code": "ML"}).assess()
         self.assertEqual(result["office"], "examinations")
