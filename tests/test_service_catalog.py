@@ -15,6 +15,27 @@ class ServiceCatalogTests(unittest.TestCase):
     def test_invalid_sla_rejected(self):
         with self.assertRaises(ValueError):
             ServiceCatalog([ServiceDefinition("library", "library", frozenset(), 0)])
+    def test_category_and_field_names_are_normalized(self):
+        catalog = default_catalog()
+        result = catalog.assess(" EXAM ", {" Student_ID ": "S1", "COURSE_CODE": "ML"})
+        self.assertEqual(result["outcome"], "ROUTE")
+
+    def test_catalog_mapping_is_read_only(self):
+        catalog = default_catalog()
+        with self.assertRaises(TypeError):
+            catalog.services["new"] = ServiceDefinition("new", "office", frozenset(), 1)
+
+    def test_duplicate_normalized_categories_rejected(self):
+        with self.assertRaises(ValueError):
+            ServiceCatalog([
+                ServiceDefinition("Exam", "one", frozenset(), 1),
+                ServiceDefinition(" exam ", "two", frozenset(), 1),
+            ])
+
+    def test_duplicate_normalized_field_keys_rejected(self):
+        with self.assertRaises(ValueError):
+            default_catalog().assess("exam", {"student_id": "S1", " STUDENT_ID ": "S2"})
+
     def test_whitespace_required_field_missing(self):
         result = default_catalog().assess("exam", {"student_id": "S1", "course_code": " "})
         self.assertEqual(result["outcome"], "ASK")
